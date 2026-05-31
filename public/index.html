@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二维码生成 API - 一行代码，快速生成</title>
+  <meta name="description" content="简单、快速的二维码生成 API。支持自定义大小、颜色、边距，中文友好。">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      padding: 60px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 2.2em; margin-bottom: 10px; }
+    header p { font-size: 1.1em; opacity: 0.9; }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      margin-top: 12px;
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h2 {
+      font-size: 1.3em;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .pricing-card {
+      background: #f8f9ff;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: 0.2s;
+    }
+    .pricing-card:hover { border-color: #667eea; }
+    .pricing-card .name { font-weight: 600; font-size: 1.1em; }
+    .pricing-card .price { font-size: 1.8em; color: #667eea; font-weight: 700; margin: 10px 0; }
+    .pricing-card .price span { font-size: 0.5em; color: #888; font-weight: 400; }
+    .pricing-card .desc { font-size: 0.9em; color: #666; }
+
+    /* Code */
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.9em;
+    }
+    code { font-family: 'Fira Code', 'Consolas', monospace; }
+    .inline-code {
+      background: #eef0f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #667eea;
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #5a6fd6; transform: translateY(-1px); }
+
+    .try-it {
+      margin: 20px 0;
+      text-align: center;
+    }
+    .try-it input {
+      padding: 10px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      width: 70%;
+      max-width: 400px;
+      font-size: 1em;
+    }
+    .try-it input:focus { outline: none; border-color: #667eea; }
+    #qr-preview { margin-top: 20px; text-align: center; display: none; }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+      font-size: 0.85em;
+    }
+
+    /* Payment section */
+    .pay-qr {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .pay-qr img {
+      max-width: 200px;
+      border-radius: 8px;
+    }
+    .pay-tip {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 0.9em;
+      color: #856404;
+    }
+    .pay-step {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+    .pay-step li { margin-bottom: 6px; }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.6em; }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📱 QR Code API</h1>
+  <p>一行代码，生成你想要的二维码</p>
+  <span class="badge">⚡ 国内节点 · 稳定高效 · 中文文档</span>
+</header>
+
+<div class="container">
+
+  <!-- 在线试用 -->
+  <div class="card">
+    <h2>🎯 在线试用</h2>
+    <div class="try-it">
+      <input type="text" id="qr-text" placeholder="输入内容，例如 https://example.com" value="https://github.com">
+      <button class="btn" onclick="generateQR()">生成二维码</button>
+    </div>
+    <div id="qr-preview">
+      <img id="qr-img" alt="二维码预览">
+      <p style="margin-top: 8px; color: #888; font-size: 0.85em;">右键 → 保存图片</p>
+    </div>
+  </div>
+
+  <!-- 接口文档 -->
+  <div class="card">
+    <h2>📖 接口文档</h2>
+    <h3>请求方式</h3>
+    <p><span class="inline-code">GET /api/qrcode</span></p>
+
+    <h3 style="margin-top: 16px;">参数说明</h3>
+    <table style="width:100%; border-collapse: collapse; margin-top: 8px;">
+      <thead>
+        <tr style="background: #f0f0f5;">
+          <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">参数</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">必填</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">说明</th>
+          <th style="padding: 8px; text-align: left; border-bottom: 2px solid #ddd;">默认值</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:6px 8px;">text</td><td>✅</td><td>二维码内容（支持中文/URL）</td><td>-</td></tr>
+        <tr><td style="padding:6px 8px;">size</td><td>❌</td><td>图片尺寸（100-1000）</td><td>300</td></tr>
+        <tr><td style="padding:6px 8px;">color</td><td>❌</td><td>前景色，如 <span class="inline-code">000000</span></td><td>000000</td></tr>
+        <tr><td style="padding:6px 8px;">bg</td><td>❌</td><td>背景色，如 <span class="inline-code">FFFFFF</span></td><td>FFFFFF</td></tr>
+        <tr><td style="padding:6px 8px;">margin</td><td>❌</td><td>边距（0-10 格）</td><td>4</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top: 16px;">调用示例</h3>
+    <pre>curl "https://你的域名.vercel.app/api/qrcode?text=https://example.com&size=400&color=667eea" > qr.png</pre>
+
+    <h3 style="margin-top: 16px;">多语言示例</h3>
+    <pre>// JavaScript
+fetch('https://你的域名.vercel.app/api/qrcode?text=你好世界')
+  .then(res => res.blob())
+  .then(blob => document.getElementById('img').src = URL.createObjectURL(blob))
+
+# Python
+import requests
+resp = requests.get('https://你的域名.vercel.app/api/qrcode', params={'text': '你好'})
+with open('qr.png', 'wb') as f: f.write(resp.content)
+
+// Java
+URL url = new URL("https://你的域名.vercel.app/api/qrcode?text=hello");
+InputStream in = url.openStream();
+Files.copy(in, Paths.get("qr.png"));</pre>
+  </div>
+
+  <!-- 价格 -->
+  <div class="card">
+    <h2>💰 价格</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="name">🌱 免费版</div>
+        <div class="price">¥0<span>/月</span></div>
+        <div class="desc">50 次/天<br>60 次/分钟限速<br>基础颜色尺寸</div>
+      </div>
+      <div class="pricing-card" style="border-color: #667eea;">
+        <div class="name">⭐ Pro 版</div>
+        <div class="price">¥9.9<span>/月</span></div>
+        <div class="desc">不限次数<br>更高限速<br>优先技术支持</div>
+      </div>
+      <div class="pricing-card">
+        <div class="name">🏢 企业版</div>
+        <div class="price">¥49<span>/月</span></div>
+        <div class="desc">不限次数<br>专属域名<br>SLA 保障 99.9%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 购买方式 -->
+  <div class="card">
+    <h2>🛒 购买 Pro / 企业版</h2>
+    <div class="pay-tip">
+      📌 当前为手动购买。付款后截图发给我，1 小时内我会给你 API Key。
+    </div>
+
+    <div style="display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; align-items: flex-start;">
+      <!-- 支付宝 -->
+      <div class="pay-qr">
+        <h3>支付宝</h3>
+        <p style="color:#666; font-size:0.85em; margin-bottom:10px;">扫码付款 ¥9.9（Pro）</p>
+        <div style="width: 200px; height: 200px; background: #f0f0f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999; margin: 0 auto;">
+          ← 贴你的支付宝收款码 →
+        </div>
+        <p style="margin-top:8px; font-size:0.85em;">付款备注：你的微信号/邮箱</p>
+      </div>
+      <!-- 微信 -->
+      <div class="pay-qr">
+        <h3>微信支付</h3>
+        <p style="color:#666; font-size:0.85em; margin-bottom:10px;">扫码付款 ¥9.9（Pro）</p>
+        <div style="width: 200px; height: 200px; background: #f0f0f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #999; margin: 0 auto;">
+          ← 贴你的微信收款码 →
+        </div>
+        <p style="margin-top:8px; font-size:0.85em;">付款备注：你的微信号/邮箱</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; padding: 16px; background: #f8f9ff; border-radius: 8px;">
+      <h3>购买流程</h3>
+      <ol class="pay-step">
+        <li>扫码付款 ¥9.9（Pro）或 ¥49（企业版）</li>
+        <li>添加微信/QQ：<strong>[你的联系方式]</strong> 发送付款截图</li>
+        <li>1小时内收到你的 <strong>专属 API Key</strong></li>
+        <li>在请求中加参数 <span class="inline-code">&key=你的Key</span>，解锁全部额度</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 常见问题 -->
+  <div class="card">
+    <h2>❓ 常见问题</h2>
+    <p><strong>免费版够用吗？</strong><br>50次/天 ≈ 1500次/月，个人学习和测试足够了。如果项目商用，建议 Pro 版。</p>
+    <p style="margin-top: 12px;"><strong>支持 HTTPS 吗？</strong><br>支持，默认全站 HTTPS。</p>
+    <p style="margin-top: 12px;"><strong>国内访问快吗？</strong><br>部署在 Vercel 国内边缘节点，延迟通常 &lt; 100ms。</p>
+  </div>
+
+  <div style="text-align: center; margin: 30px 0;">
+    <p style="color: #888;">有任何问题？联系微信：<strong>[你的微信号]</strong></p>
+  </div>
+
+</div>
+
+<footer>
+  <p>QR Code API &copy; 2025</p>
+</footer>
+
+<script>
+  function generateQR() {
+    const text = document.getElementById('qr-text').value;
+    if (!text.trim()) return;
+    const baseUrl = window.location.origin + '/api/qrcode?text=' + encodeURIComponent(text) + '&size=300';
+    document.getElementById('qr-img').src = baseUrl;
+    document.getElementById('qr-preview').style.display = 'block';
+  }
+  // 页面加载时自动生成一次
+  window.onload = generateQR;
+</script>
+
+</body>
+</html>

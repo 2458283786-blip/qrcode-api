@@ -1,0 +1,12 @@
+{
+  "name": "qrcode-api",
+  "version": "1.0.0",
+  "description": "二维码生成 API - 一行代码生成二维码",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
